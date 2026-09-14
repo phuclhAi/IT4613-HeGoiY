@@ -32,9 +32,15 @@ chế lớn của lọc cộng tác thuần túy.
 
 ## 3. Dataset
 
-**Lựa chọn chính:** Amazon Reviews 2023 (McAuley Lab, HuggingFace) — có đủ
-rating, review text, metadata sản phẩm (mô tả, ảnh, category).
-Phương án dự phòng: Retailrocket hoặc H&M Personalized Fashion Recommendations.
+**Đã chốt:** Amazon Reviews 2023 (McAuley Lab, HuggingFace) — category
+**Video_Games**. Có đủ rating, review text, metadata sản phẩm (mô tả, ảnh,
+category, giá).
+
+Đã thử category `All_Beauty` trước nhưng quá thưa (sau k-core filtering
+min_interactions=5 chỉ còn 262 user/368 item) nên không phù hợp để train
+deep model. `Video_Games` sau tiền xử lý cho: 828,932 tương tác, 95,899
+user, 25,708 item (sparsity 99.97%) — kích thước tương đương các benchmark
+phổ biến trong literature RecSys.
 
 ## 4. Phương pháp tiếp cận
 

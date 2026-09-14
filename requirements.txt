@@ -1,10 +1,14 @@
 numpy
 pandas
 scipy
+datasets==3.6.0
+pyarrow
+huggingface_hub
 scikit-learn
 torch
 sentence-transformers
 implicit
+tabulate
 tqdm
 matplotlib
 seaborn
