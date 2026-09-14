@@ -164,6 +164,75 @@ nhưng mức cải thiện tương đối là bằng chứng thực nghiệm rõ
 "content-based giúp giải quyết cold-start mà thuần collaborative không làm
 được" — đúng trọng tâm đề tài đã đặt ra ở `problem_statement.md`.
 
+## Diversity / Catalog Coverage (Giai đoạn 5)
+
+```bash
+python -m src.evaluate_diversity --category Video_Games --n_sample_users 1000
+```
+
+Đo mức độ mô hình có rơi vào "popularity bias" / filter bubble hay không:
+với top-10 gợi ý (loại trừ item user đã tương tác) trên 1000 user mẫu, tính
+catalog coverage@10 (tỉ lệ item khác nhau từng được gợi ý / tổng catalog) và
+popularity percentile trung bình của item được gợi ý (0 = phổ biến nhất).
+
+|                    | catalog_coverage@10 | avg_popularity_percentile | số item khác nhau đã gợi ý |
+|:-------------------|---------------------:|---------------------------:|---------------------------:|
+| Popularity         | 0.0005 | 0.0002 | 14 |
+| ALS (WMF)          | 0.0165 | 0.0053 | 423 |
+| NeuMF              | 0.0603 | 0.0205 | 1,551 |
+| Hybrid (+content)  | 0.0600 | 0.0218 | 1,542 |
+
+Kết quả nối tiếp đúng phát hiện "popularity bias" ở Giai đoạn 2: Popularity
+gần như chỉ lặp lại 14 sản phẩm hot cho toàn bộ 1000 user (coverage ~0.05%!),
+ALS khá hơn nhưng vẫn thiên lệch mạnh. NeuMF và Hybrid đều mở rộng coverage
+gấp hơn 100 lần so với Popularity — đây là điểm khác biệt có ý nghĩa.
+
+Lưu ý: giữa NeuMF và Hybrid, chênh lệch coverage (1,551 so với 1,542 item,
+~0.6%) nằm trong khoảng nhiễu thống kê với mẫu 1000 user, **không phải** một
+xu hướng đáng tin cậy — không nên kết luận model nào "vượt trội" hơn ở khía
+cạnh này. Hybrid chỉ nhỉnh hơn ở popularity percentile trung bình (0.0218 so
+với 0.0205), tức trung bình đào hơi sâu hơn vào long-tail cho mỗi user, dù
+tổng số item khác nhau chạm tới gần như ngang nhau — hai đại lượng đo độ
+rộng (coverage) và độ sâu (percentile) khác nhau nên không mâu thuẫn. Điểm
+mạnh thực sự của Hybrid so với NeuMF nằm ở khả năng xử lý cold-start (Giai
+đoạn 4), không phải ở diversity tổng thể — nên trình bày trong báo cáo là
+"NeuMF và Hybrid diversity tương đương nhau, cả hai đều vượt trội so với
+Popularity/ALS", tránh phóng đại khác biệt nhỏ giữa 2 model.
+
+## Demo trực quan (Giai đoạn 6)
+
+```bash
+streamlit run demo/app.py
+```
+
+App gồm 2 tab ([demo/app.py](demo/app.py)):
+1. **Gợi ý cá nhân hóa** — chọn 1 user (hoặc bấm "chọn ngẫu nhiên"), xem lịch
+   sử mua gần nhất và top-K gợi ý từ Hybrid NeuMF, mỗi gợi ý kèm giải thích
+   ngắn ("Tương tự sản phẩm bạn từng mua: ...") dựa trên độ tương đồng cosine
+   giữa content embedding.
+2. **Demo Cold-start** — chọn 1 trong 86 sản phẩm hoàn toàn chưa có tương tác
+   nào trong train, so sánh trực tiếp vị trí xếp hạng giữa NeuMF và Hybrid
+   trên cùng 1 tập ứng viên (1 positive + 99 negative) — minh họa trực quan
+   đúng kịch bản "demo hệ gợi ý cho khách hàng trước khi bàn giao sản phẩm".
+
+## Đóng gói Docker
+
+```bash
+docker compose up --build
+# hoặc:
+docker build -t recsys-demo .
+docker run -p 8501:8501 recsys-demo
+```
+
+Mở `http://localhost:8501`. Image chỉ đóng gói đúng thứ cần cho demo (code,
+data đã xử lý, content embedding, checkpoint model, torch bản CPU-only) —
+không kèm dữ liệu review thô (1.2GB) hay các thư viện chỉ dùng lúc training
+(datasets, sentence-transformers). Đã build và chạy thử thành công (image
+~2.7GB, container pass health check tại `/_stcore/health`).
+
+Nếu muốn thêm category khác vào image, sửa các dòng `COPY` trong `Dockerfile`
+tương ứng với category đó (hiện đang hardcode `Video_Games`).
+
 ## Lộ trình
 
 Xem chi tiết tại `reports/problem_statement.md`.
